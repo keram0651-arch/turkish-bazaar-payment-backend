@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" dir="ltr">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -324,9 +324,12 @@ table.admin-table tbody tr:hover{background:var(--cream-2);}
 .od-dot-new{background:#2E9B57;box-shadow:0 0 0 3px rgba(46,155,87,.18);}
 .od-dot-old{background:var(--red);}
 .od-name{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.od-when{display:flex;flex-direction:column;align-items:center;line-height:1.2;flex-shrink:0;font-variant-numeric:tabular-nums;}
+.od-when b{font-size:.74rem;font-weight:600;}
+.od-when small{font-size:.64rem;color:var(--ink-faint);}
 .od-type{font-size:.72rem;color:var(--ink-faint);white-space:nowrap;max-width:34%;overflow:hidden;text-overflow:ellipsis;}
 .od-total{font-weight:700;white-space:nowrap;}
-.order-row.is-old .od-name,.order-row.is-old .od-type,.order-row.is-old .od-total{opacity:.6;}
+.order-row.is-old .od-name,.order-row.is-old .od-type,.order-row.is-old .od-total,.order-row.is-old .od-when{opacity:.6;}
 
 /* keep wide tables scrolling inside their own box instead of widening the whole page */
 .admin-shell>*,.main-area,.content,.card,.table-wrap{min-width:0;}
@@ -703,7 +706,8 @@ function deriveCustomers(list){
 }
 
 /* ============================= STATE ============================= */
-let lang = 'en';
+let lang = 'ar'; // Arabic by default; the last language the admin picked is remembered
+try{ const _l = localStorage.getItem('adminLang'); if(_l==='en'||_l==='ar') lang = _l; }catch(e){}
 let route = {name:'orders', param:null};
 let sidebarOpen = false;
 let orderFilter = 'all';
@@ -929,6 +933,7 @@ function showToast(msg){
 function go(name, param){ sidebarOpen = false; route = {name, param: param||null}; window.scrollTo({top:0,behavior:'smooth'}); renderApp(); }
 function setLang(l){
   lang = l; document.documentElement.lang = l; document.documentElement.dir = T[l].dir;
+  try{ localStorage.setItem('adminLang', l); }catch(e){}
   sidebarOpen = false;
   document.body.classList.add('no-anim');
   renderApp();
@@ -1154,6 +1159,18 @@ function isRecentOrder(o){
   const ts = new Date(o.createdAt).getTime();
   return !isNaN(ts) && (Date.now() - ts) < 24*60*60*1000;
 }
+function orderRegionShort(o){
+  const txt = (o.notes||'');
+  const m = /(?:منطقة التوصيل|Delivery area)\s*:\s*([^(—]+)/i.exec(txt);
+  let r = (m ? m[1] : o.addrAr) || '';
+  r = r.trim();
+  if(!r) return o.pickup ? (lang==='ar'?'استلام':'Pickup') : '';
+  if(/استلام|pick ?up/i.test(r)) return lang==='ar'?'استلام':'Pickup';
+  if(/[إاأ]ربد|irbid/i.test(r)) return lang==='ar'?'إربد':'Irbid';
+  if(/عمان|amman/i.test(r)) return lang==='ar'?'عمان':'Amman';
+  if(/محافظات|other gov/i.test(r)) return lang==='ar'?'محافظات':'Governorates';
+  return (m || r.length<=20) ? r : '';
+}
 function renderOrders(){
   const d = t();
   const gate = ordersGateHtml();
@@ -1191,7 +1208,8 @@ function renderOrders(){
           <div class="order-row ${isRecentOrder(o)?'is-recent':'is-old'}" onclick="go('orderDetail','${o.no}')">
             <i class="od-dot ${isRecentOrder(o)?'od-dot-new':'od-dot-old'}"></i>
             <span class="od-name">${lang==='ar'?o.custAr:o.custEn}</span>
-            <span class="od-type">${lang==='ar'?o.paymentAr:o.paymentEn}</span>
+            <span class="od-when"><b>${(o.date.split(' ')[1]||'')}</b><small>${(o.date.split(' ')[0]||'')}</small></span>
+            <span class="od-type">${orderRegionShort(o)}</span>
             <span class="od-total">${fmt(o.total)}</span>
           </div>`).join('') : `<div class="empty-note">${emptyMsg}</div>`}
       </div>
@@ -1657,6 +1675,7 @@ function renderApp(){
 document.getElementById('sidebarOverlay').addEventListener('click', ()=>{ sidebarOpen=false; renderSidebar(); });
 document.getElementById('modalOverlay').addEventListener('click', closeConfirm);
 
+document.documentElement.lang = lang; document.documentElement.dir = T[lang].dir;
 renderApp();
 if(getAdminKey()) fetchOrders();
 // Auto-refresh so new orders (and status changes from another device) show
