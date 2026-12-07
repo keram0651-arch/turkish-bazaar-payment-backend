@@ -658,6 +658,11 @@ footer.site::before{content:'';position:absolute;top:0;left:0;right:0;height:3px
 .dr-placeholder .dr-arrow{width:10px;height:10px;border-color:var(--red);}
 .dr-dropdown.dr-error{border-color:var(--red);box-shadow:0 0 0 3px rgba(180,40,40,.12);}
 .dr-list{display:none;border-top:1px solid var(--cream-2);}
+.wa-areas{display:flex;flex-direction:column;gap:8px;}
+.wa-area{display:flex;align-items:center;gap:10px;width:100%;background:var(--white);border:1px solid var(--cream-2);border-radius:12px;padding:11px 14px;font:inherit;color:inherit;cursor:pointer;text-align:start;}
+.wa-area.selected{border-color:var(--red);box-shadow:0 0 0 2px rgba(180,40,40,.12);}
+.wa-area.selected .dr-radio{border-color:var(--red);}
+.wa-area.selected .dr-radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--red);}
 .dr-dropdown.open .dr-list{display:block;}
 .dr-option:hover{background:var(--cream-2);}
 .dr-radio{width:18px;height:18px;border:2px solid var(--ink-soft);border-radius:50%;flex-shrink:0;position:relative;}
@@ -1421,6 +1426,8 @@ const PRODUCT_IMAGES = {
   vinegarArtichoke: "/images/vinegarArtichoke.jpg",
   molassesPomegranate1000: "/images/molassesPomegranate1000.jpg",
   molassesPomegranate960: "/images/molassesPomegranate960.jpg",
+  salgamPlain: "/images/salgamPlain.webp",
+  salgamHot: "/images/salgamHot.webp",
   delightRoyalPieces: "/images/delightRoyalPieces.webp",
   baklavaOttomanKg: "/images/baklavaOttomanKg2.jpg",
   baklavaSultanHalf: "/images/baklavaSultanHalf2.jpg",
@@ -1757,6 +1764,7 @@ const CATEGORIES = [
   {id:'vinegar', en:'Vinegar', ar:'الخل', accent:'pistachio'},
   {id:'molasses', en:'Pomegranate Molasses', ar:'دبس رمان', accent:'red'},
   {id:'tomato', en:'Tomato Paste', ar:'معجون الطماطم', accent:'red'},
+  {id:'salgam', en:'Şalgam', ar:'شلغم', accent:'red'},
 ];
 
 const ACCENT_GRADIENTS = {
@@ -1809,8 +1817,11 @@ const CATEGORY_STORY = {
     ar:'مجففة بالشمس ومطحونة بالحجر في وديان الأناضول، توابلنا تحمل طابع الأرض التركية في كل رشة — جريئة وعطرية وأصيلة بلا شك.',
     originEn:'Şanlıurfa, Turkey', originAr:'شانلي أورفا، تركيا'},
   vinegar:{en:'Fermented slowly from the finest fruit, our vinegars carry a gentle tartness shaped by generations of careful craft.',
-    ar:'مخمّرة ببطء من أجود الفواكه، تحمل خلوطنا حموضة لطيفة صاغتها أجيال من الحرفية الدقيقة.',
+    ar:'مخمّرة ببطء من أجود الفواكه، تحمل خلولنا حموضة لطيفة صاغتها أجيال من الحرفية الدقيقة.',
     originEn:'Aegean Region, Turkey', originAr:'منطقة إيجه، تركيا'},
+  salgam:{en:'A classic Turkish drink of fermented purple carrot and turnip — tangy, refreshing, and served ice-cold with meals across Turkey.',
+    ar:'مشروب تركي أصيل من الجزر الأرجواني واللفت المخمّر — منعش وحامضي، يُقدَّم بارداً مع الوجبات في تركيا.',
+    originEn:'Turkey', originAr:'تركيا'},
   molasses:{en:"Slow-boiled from grape, mulberry and pomegranate, pekmez is Anatolia's ancient sweetener — rich, wholesome, and stirred into breakfasts across Turkey for centuries.",
     ar:'مطبوخ ببطء من العنب والتوت والرمان، الدبس هو محلي الأناضول القديم — غني ومغذٍّ، ويُقدَّم على موائد الإفطار في تركيا منذ قرون.',
     originEn:'Anatolia, Turkey', originAr:'الأناضول، تركيا'},
@@ -1832,6 +1843,7 @@ const CATEGORY_SHORT_DESC = {
   spices:{en:'Sun-dried, stone-ground, bold', ar:'مجففة بالشمس ومطحونة بالحجر'},
   vinegar:{en:'Slow-fermented from fine fruit', ar:'مخمّر ببطء من أجود الفواكه'},
   molasses:{en:"Anatolia's ancient natural sweetener", ar:'محلي الأناضول الطبيعي القديم'},
+  salgam:{en:'Sugar-free, calorie-free', ar:'بدون سكر وبدون سعرات'},
   tomato:{en:'Sun-ripened, slow-reduced, honest', ar:'ناضجة بالشمس ومركزة ببطء'},
 };
 
@@ -1906,11 +1918,11 @@ const GENERIC_PRODUCTS = {
     {en:'Dragée',ar:'دراجي',price:25,imgKey:'chocolateDrageeBox',weightEn:'Gift Box',weightAr:'علبة هدايا'},
   ],
   tea:[
-    {en:'Tiryaki Çayı',ar:'شاي تريياكي',price:9,imgKey:'teaTiryaki',weightEn:'500g',weightAr:'500غ'},
+    {en:'Tiryaki Çayı',ar:'شاي تيرياكي',price:9,imgKey:'teaTiryaki',weightEn:'500g',weightAr:'500غ'},
     {en:'Filiz Çayı',ar:'شاي فيليز',price:9,imgKey:'teaFiliz',weightEn:'500g',weightAr:'500غ'},
-    {en:'Rize Turist Çayı',ar:'شاي رايزة السياحي',price:9,imgKey:'teaRizeTuristA',weightEn:'500g',weightAr:'500غ'},
-    {en:'Altınbaş Classic',ar:'شاي التن باش كلاسيك',price:9,imgKey:'teaAltinbasClassic',weightEn:'500g',weightAr:'500غ'},
-    {en:'Rize Turist Çayı',ar:'شاي رايزة السياحي',price:9,imgKey:'teaRizeTuristB',weightEn:'500g',weightAr:'500غ'},
+    {en:'Rize Turist Çayı',ar:'شاي ريزه توريست',price:9,imgKey:'teaRizeTuristA',weightEn:'500g',weightAr:'500غ'},
+    {en:'Altınbaş Classic',ar:'شاي ألتن باش كلاسيك',price:9,imgKey:'teaAltinbasClassic',weightEn:'500g',weightAr:'500غ'},
+    {en:'Rize Turist Çayı',ar:'شاي ريزه توريست',price:9,imgKey:'teaRizeTuristB',weightEn:'500g',weightAr:'500غ'},
   ],
   flavoredtea:[
     {en:'Pomegranate Tea',ar:'شاي الرمان',price:5,imgKey:'teaFlavorPomegranate',weightEn:'200g',weightAr:'200غ'},
@@ -1921,13 +1933,13 @@ const GENERIC_PRODUCTS = {
     {en:'Eucalyptus Tea',ar:'شاي النعناع والأوكالبتوس',price:5,imgKey:'teaFlavorEucalyptus',weightEn:'200g',weightAr:'200غ'},
   ],
   coffee:[
+    {en:'Mehmet Efendi Coffee',ar:'قهوة محمد افندي',price:15,imgKey:'coffeeMehmetEfendi',weightEn:'500g',weightAr:'500غ',group:'top'},
     {en:'Ottoman Turkish Coffee',ar:'قهوة عثمانية',price:5,imgKey:'coffeeBagOsmanli',weightEn:'200g',weightAr:'200غ',group:'bag'},
     {en:'Menengiç (Terebinth) Coffee',ar:'قهوة البطم',price:5,imgKey:'coffeeBagMenengic',weightEn:'200g',weightAr:'200غ',group:'bag'},
-    {en:'Dibek Turkish Coffee',ar:'قهوة الدبك اليمنية',price:5,imgKey:'coffeeBagDibek',weightEn:'200g',weightAr:'200غ',group:'bag'},
+    {en:'Dibek Dünyası Coffee',ar:'ديبيك قهوة دنياسي',price:5,imgKey:'coffeeBagDibek',weightEn:'200g',weightAr:'200غ',group:'bag'},
     {en:'Turkish Coffee with Mastic',ar:'قهوة تركية بالمستكة',price:9,imgKey:'coffeeTinMastic',weightEn:'200g',weightAr:'200غ',group:'tin'},
     {en:'Turkish Coffee with Cardamom',ar:'قهوة تركية بالهيل',price:9,imgKey:'coffeeTinCardamom',weightEn:'200g',weightAr:'200غ',group:'tin'},
     {en:'Turkish Coffee with Hazelnut',ar:'قهوة تركية بالبندق',price:9,imgKey:'coffeeTinHazelnut',weightEn:'200g',weightAr:'200غ',group:'tin'},
-    {en:'Mehmet Efendi Coffee',ar:'قهوة محمد افندي',price:15,imgKey:'coffeeMehmetEfendi',weightEn:'500g',weightAr:'500غ',group:'tin'},
   ],
   traditional:[
     {en:'Sugar-Coated Almond Dragée',ar:'دراجيه اللوز المسكر',price:6.5,imgKey:'dragee',weightEn:'250g',weightAr:'250غ'},
@@ -1951,7 +1963,7 @@ const GENERIC_PRODUCTS = {
     {en:'Maqluba Spices',ar:'بهارات مقلوبة',price:3.5,imgKey:'spiceMaqluba',weightEn:'225g',weightAr:'225غ'},
     {en:'Salad Spices',ar:'بهارات سلطة',price:4,imgKey:'spiceSalad',weightEn:'200g',weightAr:'200غ'},
     {en:'Sweet Kabseh Spices',ar:'بهارات كبسة حلوة',price:4,imgKey:'spiceSweetKabseh',weightEn:'225g',weightAr:'225غ'},
-    {en:'Smoked Mandi Spices',ar:'مندي مدخن',price:4,imgKey:'spiceSmokedMandi',weightEn:'250g',weightAr:'250غ'},
+    {en:'Smoked Mandi Spices',ar:'بهارات مندي مدخنة',price:4,imgKey:'spiceSmokedMandi',weightEn:'250g',weightAr:'250غ'},
     {en:'Spicy Broasted Spices',ar:'بهارات بروستد حارة',price:4,imgKey:'spiceBroastedSpicy',weightEn:'200g',weightAr:'200غ'},
     {en:'Sweet Broasted Spices',ar:'بهارات بروستد حلوة',price:4,imgKey:'spiceBroastedSweet',weightEn:'200g',weightAr:'200غ'},
     {en:'Coarse Hot Chili',ar:'فلفل حار اكسترا خشن',price:4,imgKey:'spiceHotChiliCoarse',weightEn:'170g',weightAr:'170غ'},
@@ -1973,6 +1985,10 @@ const GENERIC_PRODUCTS = {
     {en:'Detox Vinegar',ar:'خل الديتوكس',price:5,imgKey:'vinegarDetox',weightEn:'500ml',weightAr:'500مل'},
     {en:'Hawthorn Vinegar',ar:'خل الزعرور',price:5,imgKey:'vinegarHawthorn',weightEn:'500ml',weightAr:'500مل'},
     {en:'Artichoke Vinegar',ar:'خل الخرشوف',price:5,imgKey:'vinegarArtichoke',weightEn:'500ml',weightAr:'500مل'},
+  ],
+  salgam:[
+    {en:'Şalgam (Hot)',ar:'شلغم حار',price:2,imgKey:'salgamHot',weightEn:'250ml',weightAr:'250 مل'},
+    {en:'Şalgam (Regular)',ar:'شلغم عادي',price:2,imgKey:'salgamPlain',weightEn:'250ml',weightAr:'250 مل'},
   ],
   molasses:[
     {en:'Pomegranate Molasses',ar:'دبس رمان',price:8,imgKey:'molassesPomegranate1000',weightEn:'1000g',weightAr:'1000غ'},
@@ -2538,6 +2554,16 @@ function validateCheckoutForm(){
   return { name, phone, address, notes };
 }
 
+// Items sent to the backend/admin: `price` is the unit price AFTER the line
+// discount (so the admin's items, subtotal, delivery and total always add up),
+// `origPrice` + `discountPct` keep the pre-discount info.
+function orderItemsPayload(){
+  return cart.map(l=>{
+    const pct = cartLinePct(l);
+    const after = Math.round(l.price*(1-pct/100)*100)/100;
+    return { nameEn:l.nameEn, nameAr:l.nameAr, qty:l.qty, price:after, origPrice:l.price, discountPct:pct, weight:l.weight, weightAr:l.weightAr };
+  });
+}
 function buildPendingOrder(customer, paymentMethod){
   const orderId = generateOrderId();
   const order = {
@@ -2547,7 +2573,11 @@ function buildPendingOrder(customer, paymentMethod){
     amount: cartTotal(),
     currency: 'JOD',
     customer,
-    items: cart.map(l=>({ nameEn:l.nameEn, nameAr:l.nameAr, qty:l.qty, price:l.price, weight:l.weight, weightAr:l.weightAr })),
+    items: orderItemsPayload(),
+    subtotal: Math.round(cartSubtotal()*100)/100,
+    discount: Math.round(cartDiscount()*100)/100,
+    delivery: Math.round(cartDelivery()*100)/100,
+    deliveryPickup: isPickup(),
     transactionReference: null,
     createdAt: new Date().toISOString(),
   };
@@ -2576,7 +2606,7 @@ function submitManualOrder(){
     fetch(`${base}/api/orders`, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ orderId: order.orderId, amount: order.amount, currency: order.currency, customer: order.customer, items: order.items, paymentMethod: 'cod' })
+      body: JSON.stringify({ orderId: order.orderId, amount: order.amount, currency: order.currency, customer: order.customer, items: order.items, subtotal: order.subtotal, discount: order.discount, delivery: order.delivery, deliveryPickup: order.deliveryPickup, paymentMethod: 'cod' })
     }).catch(()=>{});
   }
 }
@@ -2609,7 +2639,7 @@ function payWithDinarak(){
   fetch(`${dinarakBase}/api/orders`, {
     method: 'POST',
     headers: {'Content-Type':'application/json'},
-    body: JSON.stringify({ orderId: order.orderId, amount: order.amount, currency: order.currency, customer: order.customer, items: order.items })
+    body: JSON.stringify({ orderId: order.orderId, amount: order.amount, currency: order.currency, customer: order.customer, items: order.items, subtotal: order.subtotal, discount: order.discount, delivery: order.delivery, deliveryPickup: order.deliveryPickup })
   })
   .then(r=>r.json())
   .then(()=> fetch(`${dinarakBase}/api/orders/${order.orderId}/pay/dinarak`, { method:'POST' }))
@@ -2696,6 +2726,12 @@ function renderCheckoutModal(){
         <h3>${lang==='ar'?'رقم هاتفك للتواصل':'Your phone number'}</h3>
         <p style="font-size:.86rem;color:var(--ink-soft);margin:6px 0 16px;">${lang==='ar'?'اكتب رقمك حتى نتمكن من تأكيد طلبك معك.':'Enter your number so we can confirm your order with you.'}</p>
         <div class="form-field"><label>${d.formPhone}</label><input id="waPhone" type="tel" inputmode="tel" dir="ltr" placeholder="079 000 0000" onkeydown="if(event.key==='Enter'){submitWhatsAppPhone();}"></div>
+        <div class="form-field"><label>${lang==='ar'?'منطقة التوصيل':'Delivery area'}</label>
+          <div class="wa-areas">
+            ${WA_AREAS.map(a=>`<button type="button" class="wa-area ${waArea===a.id?'selected':''}" onclick="setWaArea('${a.id}')"><span class="dr-radio"></span><span>${lang==='ar'?a.ar:a.en}</span></button>`).join('')}
+          </div>
+        </div>
+        ${waArea==='other' ? `<div class="form-field"><label>${lang==='ar'?'اسم المحافظة':'Governorate name'}</label><input id="waGov" type="text" placeholder="${lang==='ar'?'مثال: الكرك':'e.g. Karak'}" onkeydown="if(event.key==='Enter'){submitWhatsAppPhone();}"></div>` : ''}
         <button type="button" class="btn btn-whatsapp" style="width:100%;margin-top:8px;" onclick="submitWhatsAppPhone()">${ICONS.whatsapp}${d.whatsappOrder}</button>
       </div>
       </div>`;
@@ -2902,7 +2938,7 @@ function renderFooter(){
 }
 
 /* ============================= RENDER: HOME ============================= */
-const HOMEPAGE_CATEGORIES = ['trays','baklava','delight','malban','chocolate','tea','flavoredtea','coffee','spices','vinegar','molasses'];
+const HOMEPAGE_CATEGORIES = ['trays','baklava','delight','malban','chocolate','tea','flavoredtea','coffee','spices','vinegar','molasses','salgam'];
 
 function renderHome(){
   const d = t();
@@ -3050,7 +3086,7 @@ const BANNER_IMAGES = {
 };
 
 const CATEGORY_THUMB_IMG = {
-  trays:'hawwashCover', baklava:'baklavaClean', delight:'delightBoxShowcase', malban:'malbanThumb', chocolate:'chocolateBoxShowcase', tea:'teaCaykur', flavoredtea:'teaFlavorPomegranate', coffee:'coffeeMehmetEfendi', traditional:'dragee', spices:'spiceBBQ', vinegar:'vinegarGrape', molasses:'molassesPomegranate1000',
+  trays:'hawwashCover', baklava:'baklavaClean', delight:'delightBoxShowcase', malban:'malbanThumb', chocolate:'chocolateBoxShowcase', tea:'teaCaykur', flavoredtea:'teaFlavorPomegranate', coffee:'coffeeMehmetEfendi', salgam:'salgamHot', traditional:'dragee', spices:'spiceBBQ', vinegar:'vinegarGrape', molasses:'molassesPomegranate1000',
 };
 
 function compactCategoryHeader(cat){
@@ -3231,11 +3267,15 @@ function renderMalbanPage(cat){
 function renderCoffeePage(cat){
   const d=t();
   const items = GENERIC_PRODUCTS.coffee || [];
+  const tops = items.filter(p=>p.group==='top');
   const bags = items.filter(p=>p.group==='bag');
   const tins = items.filter(p=>p.group==='tin');
   return `
   ${compactCategoryHeader(cat)}
   <section class="section" style="padding-top:18px;">
+    <div class="product-grid grid-3col-mobile" style="margin-bottom:26px;">
+      ${tops.map(p=>renderProductCard('coffee', p, 0)).join('')}
+    </div>
     <h3 class="baklava-weight-heading">${lang==='ar'?'أكياس القهوة':'Coffee Bags'}</h3>
     <div class="product-grid grid-3col-mobile">
       ${bags.map(p=>renderProductCard('coffee', p, 0)).join('')}
@@ -3686,7 +3726,7 @@ const TWO_KG_DISCOUNT_PERCENT = 20;        // 2 KG+ baklava / delight
 const TWO_KG_THRESHOLD = 2;                // kilos needed for the 20% tier
 const HALF_PRICE_PERCENT = 50;             // coppers, vinegar, cotton candy, pişmaniye, paradise halva
 const SWEET_CATEGORIES = ['baklava','trays','delight'];
-const HALF_PRICE_CATEGORIES = ['vinegar','copper'];
+const HALF_PRICE_CATEGORIES = ['vinegar','copper','salgam'];
 const HALF_PRICE_NAME_RE = /نحاس|شعر\s*البنات|بشماني|باشماني|حلاو[ةه]\s*الجن|copper|cotton\s*candy|pi[sş]maniye|paradise/i;
 // Half-kilo boxes (0.5 KG / 550g / 450g)
 function isHalfKgWeight(w){ return /^\s*(0\.5\s*(kg|كغم)|550\s*(g|غ)|450\s*(g|غ))\s*$/i.test(w||''); }
@@ -3851,7 +3891,8 @@ function buildWhatsAppOrderLink(orderId){
   const orderLine = orderId ? (lang==='ar'?`رقم الطلب: #${orderId}`:`Order #${orderId}`) : '';
   const noDel = !deliveryRegionObj();
   const totalLine = (lang==='ar'?(noDel?'الإجمالي (بدون التوصيل): ':'الإجمالي: '):(noDel?'Total (excluding delivery): ':'Total: ')) + fmtPrice(cartTotal());
-  const msg = [header, orderLine, '', ...lines, '', totalLine].filter(Boolean).join('\n');
+  const areaLine = waAreaLabel ? (lang==='ar'?`منطقة التوصيل: ${waAreaLabel}`:`Delivery area: ${waAreaLabel}`) : '';
+  const msg = [header, orderLine, areaLine, '', ...lines, '', totalLine].filter(Boolean).join('\n');
   return `https://wa.me/${SOCIAL.whatsapp1}?text=${encodeURIComponent(msg)}`;
 }
 
@@ -3868,7 +3909,23 @@ function sendOrderViaWhatsApp(){
 }
 
 // Ask for the customer's phone number first, so it shows up in the admin panel.
+const WA_AREAS = [
+  {id:'amman', ar:'عمان',          en:'Amman'},
+  {id:'irbid', ar:'إربد',          en:'Irbid'},
+  {id:'other', ar:'محافظات أخرى',  en:'Other governorates'},
+];
+let waArea = '';
+let waAreaLabel = '';
+function setWaArea(id){
+  const ph = document.getElementById('waPhone'); const gv = document.getElementById('waGov');
+  const savedPhone = ph ? ph.value : '', savedGov = gv ? gv.value : '';
+  waArea = id;
+  renderCheckoutModal();
+  const ph2 = document.getElementById('waPhone'); if(ph2) ph2.value = savedPhone;
+  const gv2 = document.getElementById('waGov'); if(gv2){ gv2.value = savedGov; gv2.focus(); }
+}
 function askWhatsAppPhone(){
+  waArea = ''; waAreaLabel = '';
   closeCart(); closeSearch(); closeAccount(); closeQuickView(); toggleMobileNav(false);
   checkoutOpen = true;
   checkoutStep = 'wa_phone';
@@ -3892,6 +3949,23 @@ function submitWhatsAppPhone(){
     if(el) el.focus();
     return;
   }
+  if(!waArea){
+    showToast(lang==='ar'?'يرجى اختيار منطقة التوصيل':'Please choose your delivery area');
+    return;
+  }
+  const a = WA_AREAS.find(x=>x.id===waArea);
+  let label = lang==='ar' ? a.ar : a.en;
+  if(waArea==='other'){
+    const gv = document.getElementById('waGov');
+    const name = gv ? gv.value.trim() : '';
+    if(!name){
+      showToast(lang==='ar'?'يرجى كتابة اسم المحافظة':'Please type the governorate name');
+      if(gv) gv.focus();
+      return;
+    }
+    label = name;
+  }
+  waAreaLabel = label;
   closeCheckout();
   finishWhatsAppOrder(phone);
 }
@@ -3908,10 +3982,14 @@ function finishWhatsAppOrder(phone){
     customer: {
       name: lang==='ar' ? 'طلب عبر واتساب' : 'WhatsApp order',
       phone,
-      address: '',
-      notes: lang==='ar' ? 'سيتم إرسال بيانات الزبون عبر محادثة واتساب' : 'Customer details will arrive via the WhatsApp chat',
+      address: waAreaLabel,
+      notes: (lang==='ar' ? `منطقة التوصيل: ${waAreaLabel}` : `Delivery area: ${waAreaLabel}`) + ' — ' + (lang==='ar' ? 'سيتم إرسال بيانات الزبون عبر محادثة واتساب' : 'Customer details will arrive via the WhatsApp chat'),
     },
-    items: cart.map(l=>({ nameEn:l.nameEn, nameAr:l.nameAr, qty:l.qty, price:l.price, weight:l.weight, weightAr:l.weightAr })),
+    items: orderItemsPayload(),
+    subtotal: Math.round(cartSubtotal()*100)/100,
+    discount: Math.round(cartDiscount()*100)/100,
+    delivery: Math.round(cartDelivery()*100)/100,
+    deliveryPickup: isPickup(),
     transactionReference: null,
     createdAt: new Date().toISOString(),
   };
@@ -3923,7 +4001,7 @@ function finishWhatsAppOrder(phone){
     fetch(`${base}/api/orders`, {
       method: 'POST',
       headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ orderId: order.orderId, amount: order.amount, currency: order.currency, customer: order.customer, items: order.items, paymentMethod: 'whatsapp' })
+      body: JSON.stringify({ orderId: order.orderId, amount: order.amount, currency: order.currency, customer: order.customer, items: order.items, subtotal: order.subtotal, discount: order.discount, delivery: order.delivery, deliveryPickup: order.deliveryPickup, paymentMethod: 'whatsapp' })
     }).catch(()=>{});
   }
   window.open(waLink, '_blank');
