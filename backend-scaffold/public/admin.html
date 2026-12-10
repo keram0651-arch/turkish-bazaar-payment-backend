@@ -676,14 +676,14 @@ function ordersInRange(list, start, end){
   return (list||[]).filter(o=>{ const t=new Date(o.createdAt); return t>=start && t<end; });
 }
 function pctChange(curr, prev){ if(!prev) return null; return Math.round(((curr-prev)/prev)*100); }
-function computeWeekSales(list){
+function computeWeekSales(list, includeAll){
   const dayLabels = [{en:'Sun',ar:'أحد'},{en:'Mon',ar:'إثنين'},{en:'Tue',ar:'ثلاثاء'},{en:'Wed',ar:'أربعاء'},{en:'Thu',ar:'خميس'},{en:'Fri',ar:'جمعة'},{en:'Sat',ar:'سبت'}];
   const now = new Date();
   const days = [];
   for(let i=6;i>=0;i--){ const d=new Date(now); d.setDate(d.getDate()-i); d.setHours(0,0,0,0); days.push(d); }
   return days.map(dayStart=>{
     const dayEnd = new Date(dayStart); dayEnd.setDate(dayEnd.getDate()+1);
-    const v = ordersInRange(list, dayStart, dayEnd).filter(o=>o.status!=='cancelled').reduce((s,o)=>s+o.total,0);
+    const v = ordersInRange(list, dayStart, dayEnd).filter(o=>includeAll||o.status!=='cancelled').reduce((s,o)=>s+o.total,0);
     const lbl = dayLabels[dayStart.getDay()];
     return {en:lbl.en, ar:lbl.ar, v: Math.round(v*100)/100};
   });
@@ -1071,7 +1071,7 @@ function renderDashboard(){
   const salesTrendPct = pctChange(thisWeekSales, prevWeekSales);
   const trendStr = pct => `${pct>=0?'+':''}${pct}% ${d.trendUp}`;
 
-  const weekSales = computeWeekSales(list);
+  const weekSales = computeWeekSales(list, true);
   const bestSellers = computeBestSellers(list);
   const maxW = Math.max(1, ...weekSales.map(x=>x.v));
 
@@ -1483,6 +1483,19 @@ function renderCustomers(){
 }
 
 /* ============================= SALES ============================= */
+const MONTHS_AR = ['كانون الثاني','شباط','آذار','نيسان','أيار','حزيران','تموز','آب','أيلول','تشرين الأول','تشرين الثاني','كانون الأول'];
+const MONTHS_EN = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+// One row per calendar month, newest first. Every order counts (deleted orders are gone from the list).
+function computeMonthlySales(list){
+  const by = {};
+  (list||[]).forEach(o=>{
+    const dt = new Date(o.createdAt); if(isNaN(dt)) return;
+    const key = dt.getFullYear()*100 + dt.getMonth();
+    const m = by[key] || (by[key] = {y:dt.getFullYear(), m:dt.getMonth(), orders:0, sales:0, discount:0, delivery:0});
+    m.orders++; m.sales += o.total; m.discount += (o.discount||0); m.delivery += (o.delivery||0);
+  });
+  return Object.keys(by).sort((a,b)=>b-a).map(k=>by[k]);
+}
 function renderSales(){
   const d = t();
   const gate = ordersGateHtml();
@@ -1491,7 +1504,7 @@ function renderSales(){
     return;
   }
   const list = ORDERS;
-  const nonCancelled = list.filter(o=>o.status!=='cancelled');
+  const nonCancelled = list; // sales page counts every order (only permanently deleted ones are missing)
   const now = new Date();
   const dayStart = new Date(now); dayStart.setHours(0,0,0,0);
   const weekStart = new Date(now); weekStart.setDate(weekStart.getDate()-7);
@@ -1502,6 +1515,10 @@ function renderSales(){
   const weekSales = computeWeekSales(list);
   const bestSellers = computeBestSellers(list);
   const maxW = Math.max(1, ...weekSales.map(x=>x.v));
+  const months = computeMonthlySales(list);
+  const grandTotal = months.reduce((a,m)=>a+m.sales,0);
+  const grandOrders = months.reduce((a,m)=>a+m.orders,0);
+  const nowKey = now.getFullYear()*100+now.getMonth();
   document.getElementById('content').innerHTML = `
     <div class="page-head"><div><h2>${d.titleSales}</h2><p>${d.salesSub}</p></div></div>
     <div class="stat-grid" style="grid-template-columns:repeat(2,1fr);">
@@ -1527,6 +1544,17 @@ function renderSales(){
           return `<div style="margin-bottom:14px;"><div style="display:flex;justify-content:space-between;font-size:.82rem;margin-bottom:5px;"><span>${i+1}. ${lang==='ar'?b.ar:b.en}</span><span style="color:var(--ink-soft);">${b.units} ${d.sold}</span></div><div style="height:6px;background:var(--cream-2);border-radius:6px;overflow:hidden;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--gold-dim),var(--gold-light));border-radius:6px;"></div></div></div>`;
         }).join('') : `<div class="empty-note">${d.noOrdersYet}</div>`}
       </div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h3 style="padding:16px 16px 4px;margin:0;">${lang==='ar'?'المبيعات الإجمالية':'Total sales'}</h3>
+      <div style="padding:0 16px 14px;"><div class="stat-num" style="font-family:var(--serif);font-size:2rem;font-weight:700;">${fmt(grandTotal)}</div><div class="sub" style="font-size:.78rem;color:var(--ink-soft);margin-top:4px;">${grandOrders} ${lang==='ar'?'طلب (كل الطلبات ما عدا المحذوفة نهائياً)':'orders (all orders except permanently deleted)'}</div></div>
+    </div>
+    <div class="card" style="margin-top:16px;">
+      <h3 style="padding:16px 16px 4px;margin:0;">${lang==='ar'?'مبيعات كل شهر':'Sales per month'}</h3>
+      <div class="table-wrap"><table>
+        <thead><tr><th>${lang==='ar'?'الشهر':'Month'}</th><th>${lang==='ar'?'عدد الطلبات':'Orders'}</th><th>${lang==='ar'?'المبلغ الإجمالي':'Total amount'}</th></tr></thead>
+        <tbody>${months.map(m=>`<tr${m.y*100+m.m===nowKey?' style="font-weight:700;"':''}><td>${(lang==='ar'?MONTHS_AR:MONTHS_EN)[m.m]} ${m.y}</td><td>${m.orders}</td><td>${fmt(m.sales)}</td></tr>`).join('')}</tbody>
+      </table></div>
     </div>
     `}
   `;
