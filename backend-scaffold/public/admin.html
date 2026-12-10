@@ -615,13 +615,22 @@ function paymentLabel(method){
   // render-code change.
   return {en:'Cash on Delivery', ar:'الدفع عند الاستلام'};
 }
-function formatOrderDate(iso){
+function formatTime12(iso){
   try{
     const dt = new Date(iso);
-    const pad = n=>String(n).padStart(2,'0');
-    return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())} ${pad(dt.getHours())}:${pad(dt.getMinutes())}`;
+    let h = dt.getHours(); const m = String(dt.getMinutes()).padStart(2,'0');
+    const pm = h>=12; h = h%12 || 12;
+    const suf = lang==='ar' ? (pm?'م':'ص') : (pm?'PM':'AM');
+    return `${h}:${m} ${suf}`;
+  }catch(e){ return ''; }
+}
+function formatDateOnly(iso){
+  try{
+    const dt = new Date(iso); const pad = n=>String(n).padStart(2,'0');
+    return `${dt.getFullYear()}-${pad(dt.getMonth()+1)}-${pad(dt.getDate())}`;
   }catch(e){ return iso||''; }
 }
+function formatOrderDate(iso){ return formatDateOnly(iso)+' '+formatTime12(iso); }
 function mapOrder(o){
   const pay = paymentLabel(o.paymentMethod);
   const items = (o.items||[]).map(it=>({
@@ -1208,7 +1217,7 @@ function renderOrders(){
           <div class="order-row ${isRecentOrder(o)?'is-recent':'is-old'}" onclick="go('orderDetail','${o.no}')">
             <i class="od-dot ${isRecentOrder(o)?'od-dot-new':'od-dot-old'}"></i>
             <span class="od-name">${lang==='ar'?o.custAr:o.custEn}</span>
-            <span class="od-when"><b>${(o.date.split(' ')[1]||'')}</b><small>${(o.date.split(' ')[0]||'')}</small></span>
+            <span class="od-when"><b>${formatTime12(o.createdAt)}</b><small>${formatDateOnly(o.createdAt)}</small></span>
             <span class="od-type">${orderRegionShort(o)}</span>
             <span class="od-total">${fmt(o.total)}</span>
           </div>`).join('') : `<div class="empty-note">${emptyMsg}</div>`}
