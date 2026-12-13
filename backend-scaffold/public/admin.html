@@ -317,19 +317,19 @@ table.admin-table tbody tr:hover{background:var(--cream-2);}
 /* ---------- orders list: one compact row per order ---------- */
 .order-legend{display:flex;flex-wrap:wrap;gap:16px;font-size:.74rem;color:var(--ink-soft);margin:0 0 10px;}
 .order-legend span{display:inline-flex;align-items:center;gap:6px;}
-.order-row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--red);cursor:pointer;}
+.order-row{display:flex;align-items:center;gap:10px;padding:14px 14px;border-bottom:1px solid var(--red);cursor:pointer;}
 .order-row:last-child{border-bottom:none;}
 .order-row:hover{background:rgba(0,0,0,.03);}
 .od-dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex-shrink:0;}
 .od-dot-new{background:#2E9B57;box-shadow:0 0 0 3px rgba(46,155,87,.18);}
 .od-dot-old{background:var(--red);}
-.od-name{flex:1;min-width:0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.od-name{flex:1;min-width:0;font-size:1rem;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .od-when{display:flex;flex-direction:column;align-items:center;line-height:1.2;flex-shrink:0;font-variant-numeric:tabular-nums;}
-.od-when b{font-size:.74rem;font-weight:600;}
-.od-when small{font-size:.64rem;color:var(--ink-faint);}
-.od-type{font-size:.72rem;color:var(--ink-faint);white-space:nowrap;max-width:34%;overflow:hidden;text-overflow:ellipsis;}
-.od-total{font-weight:700;white-space:nowrap;}
-.order-row.is-old .od-name,.order-row.is-old .od-type,.order-row.is-old .od-total,.order-row.is-old .od-when{opacity:.6;}
+.od-when b{font-size:.9rem;font-weight:700;color:var(--ink);}
+.od-when small{font-size:.76rem;font-weight:500;color:var(--ink-soft);}
+.od-type{font-size:.88rem;font-weight:600;color:var(--ink-soft);white-space:nowrap;max-width:34%;overflow:hidden;text-overflow:ellipsis;}
+.od-total{font-size:1rem;font-weight:800;color:var(--ink);white-space:nowrap;}
+.order-row.is-old .od-name,.order-row.is-old .od-type,.order-row.is-old .od-total,.order-row.is-old .od-when{opacity:.78;}
 
 /* keep wide tables scrolling inside their own box instead of widening the whole page */
 .admin-shell>*,.main-area,.content,.card,.table-wrap{min-width:0;}
